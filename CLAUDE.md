@@ -101,6 +101,8 @@ end user: Zak.
   grade yourself. No persistence — every attempt is a fresh shuffle.
 - **Guide** 📖 — collapsible help sections on mode names, intervals, usage,
   jazz rules.
+- **Settings** ⚙️ — the toolbox standard: ☕ banner, text size, About. The key
+  bar (the shared `KeyPicker`) is hidden here.
 
 ## "Key rules" are mnemonics, not live logic
 Each mode shows a **rule for finding its parent key** relative to the chord

@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { AppHeader, TabBar } from "@fretworks/design";
+import { AppHeader, TabBar, KeyPicker, SupportBanner, TextSizeSetting, AboutCard } from "@fretworks/design";
+// Build stamp (vite.config.js define), shown in Settings → About.
+const BUILD_ID = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'dev';
 
 // ════════════════════════════════════════════════════════════════════════
 //  MelodicMinor Trainer — the 7 modes of melodic minor, their shapes on the
 //  neck, the chords they fit, and how to drill them.
-//  Part of the Jazz Guitar Toolbox. Single-file React PWA.
+//  Part of the Fretworks toolbox. Single-file React PWA.
 //  CAGED shapes ported (verified) from AlteredTrainer's CAGED_MM data.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -686,6 +688,19 @@ function QuizTab() {
 }
 
 // ── GUIDE TAB ─────────────────────────────────────────────────────────────
+// Settings, the toolbox's standard layout (Nov 2026): the Ko-fi banner, then
+// text size, then About. This app has no settings of its own — key, labels and
+// mode are remembered as you use them — and no progress to back up.
+function SettingsTab() {
+  return (
+    <div style={{ padding:'14px 12px' }}>
+      <SupportBanner />
+      <TextSizeSetting accent="#74b9ff" ink="#06283f" />
+      <AboutCard buildId={BUILD_ID} accent="#74b9ff" ink="#06283f" />
+    </div>
+  );
+}
+
 function GuideTab() {
   const [open, setOpen] = useState(null);
   const S = [
@@ -716,7 +731,7 @@ function GuideTab() {
       <a href="https://ko-fi.com/syncopatedsyntax" target="_blank" rel="noopener noreferrer" style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, background:'#FF5E5B', color:'#fff', borderRadius:11, padding:'12px 20px', textDecoration:'none', fontWeight:800, fontSize:14, marginTop:14, touchAction:'manipulation' }}>
         <span style={{ fontSize:18 }}>☕</span> Buy me a coffee
       </a>
-      <div style={{ fontSize:10, color:'#555', textAlign:'center', marginTop:12 }}>Part of the Jazz Guitar Toolbox by Zak</div>
+      <div style={{ fontSize:11, color:'#8a86a3', textAlign:'center', marginTop:12 }}>Part of Fretworks, made by Zak</div>
     </div>
   );
 }
@@ -792,6 +807,7 @@ export default function App() {
     {id:'map',label:'Scale Map',icon:'🗺️'},
     {id:'quiz',label:'Quiz',icon:'🎯'},
     {id:'guide',label:'Guide',icon:'📖'},
+    {id:'settings',label:'Settings',icon:'⚙️'},
   ];
 
   return (
@@ -804,29 +820,27 @@ export default function App() {
 
       <TabBar toolKey="mm" tabs={TABS} active={tab} onChange={(id)=>{setTab(id); if(scrollRef.current)scrollRef.current.scrollTop=0;}} />
 
-      {/* root selector — below the tabs, full-bleed border, centered inner */}
-      <div style={{ borderBottom:'1px solid #1a1928' }}>
+      {/* root selector — below the tabs, full-bleed border, centered inner.
+          Not on Settings, which has no diagram for it to act on. */}
+      {tab!=='settings' && <div className="fw-zoom" style={{ borderBottom:'1px solid #1a1928' }}>
        <div style={{ padding:'8px 10px', maxWidth:CW, margin:'0 auto' }}>
         {/* What the key means differs by tab: the mode's own root on Fretboard,
             the root every mode starts on in Modes, the parent key on Scale Map.
             It always read "C melodic minor", even over C Altered. */}
         <div style={{ fontSize:9, color:'#666', textTransform:'uppercase', letterSpacing:'.5px', marginBottom:6 }}>{tab==='map' ? 'Key' : 'Root'} · <span style={{color:'#74b9ff'}}>{NOTE_NAMES[root]}{tab==='map' ? ' melodic minor' : tab==='fretboard' ? ` ${MODES[modeId-1].name}` : ''}</span></div>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(12,1fr)', gap:3 }}>
-          {NOTE_NAMES.map((n,i)=>(
-            <button key={i} onClick={()=>setRoot(i)} style={{ padding:'7px 0', borderRadius:6, fontSize:11, fontWeight:800, cursor:'pointer', minHeight:34, border:`1px solid ${root===i?'#74b9ff':'#2a2840'}`, background:root===i?'#74b9ff':'transparent', color:root===i?'#06283f':'#999', touchAction:'manipulation' }}>{n}</button>
-          ))}
-        </div>
+        <KeyPicker keys={NOTE_NAMES} value={root} onChange={setRoot} accent="#74b9ff" ink="#06283f" />
        </div>
-      </div>
+      </div>}
 
       {/* content — centered inner */}
-      <div ref={scrollRef} style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', overscrollBehaviorY:'none' }}>
+      <div ref={scrollRef} className="fw-zoom" style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch', overscrollBehaviorY:'none' }}>
         <div style={{ maxWidth:CW, margin:'0 auto', paddingBottom:'max(80px,env(safe-area-inset-bottom))' }}>
           {tab==='modes' && <ModesTab root={root} labelMode={labelMode} onPickMode={goMode} />}
           {tab==='fretboard' && <FretboardTab root={root} labelMode={labelMode} modeId={modeId} setModeId={setModeId} />}
           {tab==='map' && <ScaleMapTab root={root} labelMode={labelMode} onPickMode={goMode} />}
           {tab==='quiz' && <QuizTab />}
           {tab==='guide' && <GuideTab />}
+          {tab==='settings' && <SettingsTab />}
         </div>
       </div>
 
